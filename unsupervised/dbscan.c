@@ -146,33 +146,33 @@ static bool region_query(point *points, size_t n, size_t center,
 static bool dbscan(point *pts, size_t n, double eps, size_t min_pts,
                    size_t *cluster_count) {
 
-  /* Validación de parámetros de entrada:
+  /* validacion de parametros de entrada:
    * - `cluster_count` no debe ser NULL.
-   * - Si hay puntos (n != 0), `pts` no debe ser NULL.
+   * - si hay puntos (n != 0), `pts` no debe ser NULL.
    * - `eps` debe ser finito, positivo y no provocar overflow al elevarlo al
    * cuadrado.
    * - `min_pts` debe ser al menos 1.
    * - `n` no debe exceder INT32_MAX (por consistencia con los
-   * índices/etiquetas). */
+   * indices/etiquetas). */
   if (cluster_count == NULL || (n != 0 && pts == NULL) || !isfinite(eps) ||
       eps <= 0.0 || min_pts == 0 || eps > sqrt(DBL_MAX) ||
       n > (size_t)INT32_MAX)
     return false;
 
-  /* Inicializa el contador de clusters en 0. */
+  /* inicializa el contador de clusters en 0. */
   *cluster_count = 0;
 
-  /* Recorre todos los puntos para validar sus coordenadas y restablecer su
+  /* recorre todos los puntos para validar sus coordenadas y restablecer su
    * estado. */
   for (size_t i = 0; i < n; i++) {
 
-    /* Verifica que las coordenadas (x, y) sean números finitos (no NaN ni Inf).
+    /* verifica que las coordenadas (x, y) sean numeros finitos (no NaN ni Inf).
      */
     if (!isfinite((pts + i)->x) || !isfinite((pts + i)->y)) {
       return false;
     }
 
-    /* Marca el punto como no visitado y sin cluster asignado. */
+    /* marca el punto como no visitado y sin cluster asignado. */
     (pts + i)->visited = false;
     (pts + i)->group = UNCLASSIFIED;
   }
