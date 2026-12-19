@@ -139,3 +139,43 @@ static bool region_query(point *points, size_t n, size_t center,
   }
   return true;
 }
+
+/* creacion de funcion para indicar por booleano si se completo dbscan,
+ * escribira el numero de clusters dentro de cluster_count*/
+
+static bool dbscan(point *pts, size_t n, double eps, size_t min_pts,
+                   size_t *cluster_count) {
+
+  /* Validación de parámetros de entrada:
+   * - `cluster_count` no debe ser NULL.
+   * - Si hay puntos (n != 0), `pts` no debe ser NULL.
+   * - `eps` debe ser finito, positivo y no provocar overflow al elevarlo al
+   * cuadrado.
+   * - `min_pts` debe ser al menos 1.
+   * - `n` no debe exceder INT32_MAX (por consistencia con los
+   * índices/etiquetas). */
+  if (cluster_count == NULL || (n != 0 && pts == NULL) || !isfinite(eps) ||
+      eps <= 0.0 || min_pts == 0 || eps > sqrt(DBL_MAX) ||
+      n > (size_t)INT32_MAX)
+    return false;
+
+  /* Inicializa el contador de clusters en 0. */
+  *cluster_count = 0;
+
+  /* Recorre todos los puntos para validar sus coordenadas y restablecer su
+   * estado. */
+  for (size_t i = 0; i < n; i++) {
+
+    /* Verifica que las coordenadas (x, y) sean números finitos (no NaN ni Inf).
+     */
+    if (!isfinite((pts + i)->x) || !isfinite((pts + i)->y)) {
+      return false;
+    }
+
+    /* Marca el punto como no visitado y sin cluster asignado. */
+    (pts + i)->visited = false;
+    (pts + i)->group = UNCLASSIFIED;
+  }
+
+  return true;
+}
